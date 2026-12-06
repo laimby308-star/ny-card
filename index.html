@@ -54,11 +54,18 @@ body.on canvas{opacity:1}
 
 /* карточка истории и финальная надпись */
 #story{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);width:min(88vw,460px);box-sizing:border-box;padding:16px 18px;border:2px solid var(--phd);background:rgba(2,10,6,.82);box-shadow:0 0 14px rgba(125,255,166,.25);font:11px/1.9 'Press Start 2P',monospace;color:var(--ph2);text-shadow:0 0 5px rgba(125,255,166,.5);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;z-index:2}
-#end{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);text-align:center;font:italic 500 clamp(40px,10vw,84px)/1.1 'Cormorant Garamond',Georgia,serif;opacity:0;pointer-events:none;z-index:2}
-#end b{font-weight:500;background:linear-gradient(90deg,#ff7a93,#ffd27a,#7ae0c3,#8ab4ff,#d79bff,#ff7a93);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+#end{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 5vh);text-align:center;pointer-events:none;z-index:2;filter:drop-shadow(0 0 18px rgba(255,170,130,.45))}
+#end .msg{font:italic 500 clamp(46px,12vw,112px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:.01em}
+#end i{display:inline-block;font-style:italic;opacity:0;transform:translateY(.45em) scale(.85);filter:blur(8px);
+  transition:opacity .9s,transform .9s cubic-bezier(.2,.9,.3,1.2),filter .9s;transition-delay:calc(var(--i)*70ms);
+  background:linear-gradient(90deg,#ff7a93,#ffd27a,#fff1c9,#7ae0c3,#8ab4ff,#d79bff,#ff7a93);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 5s linear infinite;animation-delay:calc(var(--i)*-.35s)}
+#end.show i{opacity:1;transform:none;filter:none}
+#end .yr{margin-top:.2em;padding-left:.9em;font:12px 'Press Start 2P',monospace;letter-spacing:.9em;color:#ffd9a8;text-shadow:0 0 10px rgba(255,200,140,.7);opacity:0;transition:opacity 1.2s 1.2s}
+#end.show .yr{opacity:.9}
 @keyframes flow{to{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){
-  #end b,.screen{animation:none}
+  #end i,.screen{animation:none}
   .ttl{animation:typ .01s steps(11) forwards}
   .login{animation-delay:0s;animation-duration:.01s}
 }
@@ -79,12 +86,15 @@ body.on canvas{opacity:1}
 </div></div>
 
 <div id="story"></div>
-<div id="end"><b>С Новым годом</b> 🎄</div>
+<div id="end"><div class="msg" id="msg">С Новым годом</div><div class="yr">2027</div></div>
 <div id="spacer"></div>
 <audio id="bgm" loop></audio>
 <script>
 // тап по экрану пропускает заставку
 const g=document.getElementById('gate');g.addEventListener('pointerdown',()=>g.classList.add('skip'));
+// финальная надпись: каждая буква отдельно, чтобы появлялись по очереди
+(function(){const m=document.getElementById('msg'),w=m.textContent;m.textContent='';
+  [...w].forEach((ch,i)=>{const e=document.createElement('i');e.textContent=ch===' '?'\u00a0':ch;e.style.setProperty('--i',i);m.appendChild(e);});})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/config.js"></script>
