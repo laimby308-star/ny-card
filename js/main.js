@@ -40,19 +40,44 @@ floor.rotation.x=-Math.PI/2;floor.position.y=-4.8;floor.receiveShadow=true;scene
 
 const {bq,heads}=buildBouquet(scene,reduce);
 
-// снег по всей сцене
-const PN=260,pp=new Float32Array(PN*3);for(let i=0;i<PN;i++){pp[i*3]=R(-14,14);pp[i*3+1]=R(-8,10);pp[i*3+2]=R(-14,14);}
-const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));
-scene.add(new T.Points(pg,new T.PointsMaterial({size:.12,color:0xc4d4ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false})));
+// объёмный снег: три слоя мягких хлопьев (мелкие далеко, крупные у камеры)
+const FT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c);})();
+const snow=[[1100,.16,.85,.45],[420,.34,.6,.7],[90,.7,.3,1]].map(([n,sz,op,v])=>{
+  const pos=new Float32Array(n*3),ph=new Float32Array(n);
+  for(let i=0;i<n;i++){pos[i*3]=R(-18,18);pos[i*3+1]=R(-8,12);pos[i*3+2]=R(-14,32);ph[i]=R(0,6.28);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));
+  const pt=new T.Points(g,new T.PointsMaterial({size:sz,map:FT,color:0xe6eeff,transparent:true,opacity:op,depthWrite:false}));
+  pt.frustumCulled=false;scene.add(pt);return{g,n,ph,v};
+});
+const bowL=new T.PointLight(0xffd9a0,0,7);bowL.position.set(0,-2.4,3.6);scene.add(bowL);
 
 // подсказка «листай вниз»
 const hint=document.createElement('div');hint.textContent='листай вниз ↓';
 hint.style.cssText="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);text-align:center;font:11px 'Press Start 2P',monospace;color:#dfe8f5;opacity:0;pointer-events:none;z-index:2";
 document.body.appendChild(hint);
 
+// лёгкие фейерверки (2D-слой поверх сцены), запускаются у самого конца страницы
+const fx=document.createElement('canvas');fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';document.body.appendChild(fx);
+const fc=fx.getContext('2d'),FP=[],FR=[],FCOL=['#ffd27a','#ff7a93','#7ae0c3','#8ab4ff','#d79bff','#fff1c9'];let dpr=1,nextF=0;
+function fxSize(){dpr=Math.min(devicePixelRatio,2);fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;}
+function launch(){FR.push({x:R(.15,.85)*fx.width,y:fx.height,vy:-R(520,700)*dpr,ty:fx.height*R(.18,.45),c:FCOL[Math.floor(rnd()*FCOL.length)]});}
+function burst(x,y,c){const n=Math.floor(R(46,70));for(let i=0;i<n;i++){const a=i/n*6.283+R(-.1,.1),s=R(50,150)*dpr;FP.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:R(.55,.9),c:rnd()<.25?'#ffffff':c});}}
+function fxStep(dt,t){
+  if(reduce)return;
+  if(FIN>.55&&t>nextF&&document.body.classList.contains('on')){launch();nextF=t+R(.8,1.5);}
+  if(!FP.length&&!FR.length){fc.clearRect(0,0,fx.width,fx.height);return;}
+  fc.globalCompositeOperation='destination-out';fc.fillStyle='rgba(0,0,0,.2)';fc.fillRect(0,0,fx.width,fx.height);
+  fc.globalCompositeOperation='lighter';
+  for(let i=FR.length-1;i>=0;i--){const r=FR[i];r.y+=r.vy*dt;r.vy*=.992;fc.fillStyle=r.c;fc.fillRect(r.x,r.y,2*dpr,6*dpr);if(r.y<=r.ty){burst(r.x,r.y,r.c);FR.splice(i,1);}}
+  for(let i=FP.length-1;i>=0;i--){const q=FP[i];q.vx*=.985;q.vy=q.vy*.985+90*dpr*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt/q.d*.55;
+    if(q.l<=0){FP.splice(i,1);continue;}fc.globalAlpha=Math.min(1,q.l*1.4);fc.fillStyle=q.c;fc.fillRect(q.x,q.y,2.2*dpr,2.2*dpr);}
+  fc.globalAlpha=1;
+}
+
 // для каждой истории выбираем крупный цветок и считаем угол, при котором он смотрит на камеру
 const ST=CONFIG.stories,A=[],RX=[];
-let rx=.12,ry=0,tx=.12,ty=0,zoom=2,ch=4.8,cy=-1,pa=0,T0=1e9,cur=-1;
+let rx=.12,ry=0,tx=.12,ty=0,zoom=2,ch=4.8,cy=-1,pa=0,T0=1e9,cur=-1,FIN=0;
 (function(){
   const used=new Set();
   ST.forEach((_,k)=>{
@@ -71,11 +96,11 @@ function scrollStep(t){
   pa=cl(p/.25,0,1);const ap=pa*pa*(3-2*pa),ps=cl((p-.25)/.63,0,1),u=ps*(S-1),i=Math.min(Math.floor(u),S-2),f=u-i;
   const e=cl((f-.25)/.5,0,1),s=e*e*(3-2*e),fin=cl((p-.88)/.12,0,1);
   ty=A[i]+(A[i+1]-A[i])*s+Math.sin(t*.4)*.5*(1-ap);tx=RX[i]+(RX[i+1]-RX[i])*s;
-  ty-=fin*fin*2.5;tx=tx*(1-fin)+.1*fin;
-  zoom=2-1.22*ap+.4*fin;ch=4.8-3*ap;cy=-1+.8*ap;
+  const fs=fin*fin*(3-2*fin);FIN=fin;ty=ty*(1-fs)+Math.floor(A[S-1]/6.2832)*6.2832*fs;tx=tx*(1-fs);
+  zoom=2-1.22*ap-.15*fs;ch=4.8-3*ap-1.8*fs;cy=-1+.8*ap-3.1*fs;
   const ri=Math.round(u);if(ri!==cur){cur=ri;$('story').textContent=ST[ri];}
   $('story').style.opacity=(Math.abs(u-ri)<.25&&fin<.05&&pa>.98&&document.body.classList.contains('on'))?1:0;
-  $('end').style.opacity=fin;$('end').style.transform='translateY('+(1-fin)*30+'px)';
+  $('end').classList.toggle('show',fin>.3);
 }
 
 // вход: логин + пароль, затем музыка, зажигаются прожекторы и раскрываются цветы
@@ -87,7 +112,7 @@ function enter(){
 }
 $('go').onclick=enter;['u','pw'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')enter();}));
 
-function size(){rd.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+function size(){rd.setSize(innerWidth,innerHeight);fxSize();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
 addEventListener('resize',size);size();
 
 const ease=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2),clk=new T.Clock();
@@ -110,6 +135,7 @@ const ease=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2),clk=new T.Clock();
   });
   hint.style.opacity=(document.body.classList.contains('on')&&since>3.5&&pa<.05)?.45+.45*Math.sin(t*3):0;
   if(!reduce)heads.forEach(h=>h.g.scale.setScalar(h.s*Math.max(.001,ease(cl((t-T0-.5-h.d)/1.5,0,1)))));
-  if(!reduce){const p=pg.attributes.position;for(let i=0;i<PN;i++){let y=p.getY(i)-dt*.35;if(y<-8)y=10;p.setY(i,y);}p.needsUpdate=true;}
+  if(!reduce)snow.forEach(L=>{const p=L.g.attributes.position;for(let i=0;i<L.n;i++){let y=p.getY(i)-dt*L.v;if(y<-8)y=12;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(t*.6+L.ph[i])*dt*.35);}p.needsUpdate=true;});
+  bowL.intensity=2*FIN*FIN*(3-2*FIN);fxStep(dt,t);
   rd.render(scene,cam);requestAnimationFrame(loop);
 })();
