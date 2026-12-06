@@ -5,11 +5,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
-<div id="gate"><div class="box"><div class="q">Какие люди?</div><input id="u" placeholder="логин" autocomplete="off" autocapitalize="off"><input id="pw" type="password" placeholder="пароль"><button id="go">войти</button><div id="err"></div></div></div>
+
+<!-- Экран входа: старый военный ноутбук -->
+<div id="gate"><div class="laptop">
+  <div class="lid">
+    <div class="bezel"><div class="screen">
+      <div class="ln" style="--n:25;animation:typ .6s steps(25) .3s forwards">СИСТЕМА ГАРНИЗОН-86 v2.04</div>
+      <div class="ln" style="--n:24;animation:typ .6s steps(24) .95s forwards">ПАМЯТЬ ......... 640К OK</div>
+      <div class="ln" style="--n:23;animation:typ .6s steps(23) 1.6s forwards">ЗАЩИЩЕННЫЙ КАНАЛ ... OK</div>
+      <div class="stage">
+        <div class="run"><span>КАКИЕ ЛЮДИ? *** КАКИЕ ЛЮДИ? *** КАКИЕ ЛЮДИ? ***</span></div>
+        <div class="ttl">КАКИЕ ЛЮДИ?</div>
+      </div>
+      <div class="login">
+        <label>ЛОГИН&gt;<input id="u" placeholder="логин" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>ПАРОЛЬ&gt;<input id="pw" type="password" placeholder="пароль"></label>
+        <button id="go">[ ВХОД ]</button>
+        <div id="err"></div>
+      </div>
+    </div></div>
+    <div class="brand">ГАРНИЗОН-86</div>
+  </div>
+  <div class="base"><div class="keys"></div><div class="pad"></div></div>
+</div></div>
+
 <div id="story"></div>
 <div id="end"><b>С Новым годом</b> 🎄</div>
 <div id="spacer"></div>
 <audio id="bgm" loop></audio>
+<script>
+// тап по экрану пропускает заставку
+const g=document.getElementById('gate');g.addEventListener('pointerdown',()=>g.classList.add('skip'));
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/bouquet.js"></script>
