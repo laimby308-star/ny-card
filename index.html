@@ -3,29 +3,72 @@
 <title>С Новым годом</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--bg1:#1b2533;--bg2:#05070b;--ink:#dfe8f5;--ph:#7dffa6;--ph2:#aef5c1;--phd:#3f9b5f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 38%,var(--bg1),var(--bg2) 78%);color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif}
+body:not(.on){overflow:hidden}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 2s}
+body.on canvas{opacity:1}
+#spacer{height:700vh}
+
+/* ===== вход: старый военный ноутбук ===== */
+#gate{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#1a2118,#05070b 80%);transition:opacity 1.6s,visibility 1.6s}
+#gate.off{opacity:0;visibility:hidden}
+.laptop{width:min(94vw,860px,125vh);filter:drop-shadow(0 30px 40px rgba(0,0,0,.7))}
+.lid{background:linear-gradient(#5a6249,#454c38);border:2px solid #2d3226;border-radius:14px 14px 4px 4px;padding:4.5%;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.35)}
+.bezel{background:#0c0e09;border-radius:10px;padding:3.5%;box-shadow:inset 0 0 0 2px #1b1f15,inset 0 4px 12px #000}
+.screen{position:relative;aspect-ratio:4/3;box-sizing:border-box;overflow:hidden;padding:6%;display:flex;flex-direction:column;justify-content:center;border-radius:10%/8%;
+  background:radial-gradient(ellipse at 50% 40%,#0b2a17,#031009 75%);color:var(--ph);
+  font:clamp(9px,calc(min(94vw,860px,125vh)/55),15px)/1.5 'Press Start 2P',monospace;text-shadow:0 0 6px rgba(125,255,166,.65);
+  animation:crt .7s ease-out both,flick 3s infinite}
+.screen::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65))}
+.screen::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}
+.base{position:relative;height:0;padding-bottom:13%;margin:0 -3%;background:linear-gradient(#3b4130,#2a2e22);border:2px solid #20241a;border-radius:2px 2px 18px 18px;box-shadow:inset 0 3px 0 rgba(255,255,255,.1)}
+.keys{position:absolute;left:6%;right:6%;top:16%;bottom:34%;border-radius:3px;background-color:#1b1e15;
+  background-image:repeating-linear-gradient(90deg,transparent 0 5%,#2a2e22 5% 5.6%),repeating-linear-gradient(0deg,#1b1e15 0 30%,#2a2e22 30% 36%)}
+.pad{position:absolute;left:38%;right:38%;bottom:9%;height:15%;background:#262a1e;border:1px solid #14170f;border-radius:3px}
+
+/* заголовок «печатается», потом появляются поля */
+.ttl{width:0;overflow:hidden;white-space:nowrap;font-size:2.2em;line-height:1.5;border-right:.45em solid var(--ph);animation:typ 1.1s steps(11) .6s forwards,blink .8s steps(1) infinite}
+.login{display:flex;flex-direction:column;gap:.9em;margin-top:1.6em;opacity:0;visibility:hidden;animation:show .01s 2.4s forwards}
+.login label{display:flex;align-items:center;gap:.8em;white-space:nowrap}
+.login input{flex:1;min-width:0;padding:.3em .2em;font:inherit;font-size:max(16px,1em);color:var(--ph2);background:transparent;border:0;border-bottom:2px dashed var(--phd);border-radius:0;outline:none;text-shadow:inherit;caret-color:var(--ph)}
+.login input::placeholder{color:var(--phd);opacity:.7}
+#go{align-self:flex-start;padding:.7em 1em;font:inherit;color:#031009;background:var(--ph);border:0;cursor:pointer;text-shadow:none;box-shadow:0 0 10px rgba(125,255,166,.5)}
+#err{min-height:1.5em;color:#ffb56b}
+#gate.skip .ttl{animation:typ .01s steps(11) forwards,blink .8s steps(1) infinite}
+#gate.skip .login{animation-delay:0s;animation-duration:.01s}
+@keyframes typ{to{width:calc(var(--n)*1ch)}}
+@keyframes blink{50%{border-right-color:transparent}}
+@keyframes show{to{opacity:1;visibility:visible}}
+@keyframes crt{0%{transform:scaleY(.01);filter:brightness(3)}60%{transform:scaleY(1.02)}100%{transform:none;filter:none}}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.965}}
+
+/* карточка истории и финальная надпись */
+#story{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);width:min(88vw,460px);box-sizing:border-box;padding:16px 18px;border:2px solid var(--phd);background:rgba(2,10,6,.82);box-shadow:0 0 14px rgba(125,255,166,.25);font:11px/1.9 'Press Start 2P',monospace;color:var(--ph2);text-shadow:0 0 5px rgba(125,255,166,.5);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;z-index:2}
+#end{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);text-align:center;font:italic 500 clamp(40px,10vw,84px)/1.1 'Cormorant Garamond',Georgia,serif;opacity:0;pointer-events:none;z-index:2}
+#end b{font-weight:500;background:linear-gradient(90deg,#ff7a93,#ffd27a,#7ae0c3,#8ab4ff,#d79bff,#ff7a93);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){
+  #end b,.screen{animation:none}
+  .ttl{animation:typ .01s steps(11) forwards}
+  .login{animation-delay:0s;animation-duration:.01s}
+}
+</style>
 </head><body>
 
-<!-- Экран входа: старый военный ноутбук -->
 <div id="gate"><div class="laptop">
-  <div class="lid">
-    <div class="bezel"><div class="screen">
-      <div class="ln" style="--n:25;animation:typ .6s steps(25) .3s forwards">СИСТЕМА ГАРНИЗОН-86 v2.04</div>
-      <div class="ln" style="--n:24;animation:typ .6s steps(24) .95s forwards">ПАМЯТЬ ......... 640К OK</div>
-      <div class="ln" style="--n:23;animation:typ .6s steps(23) 1.6s forwards">ЗАЩИЩЕННЫЙ КАНАЛ ... OK</div>
-      <div class="stage">
-        <div class="run"><span>КАКИЕ ЛЮДИ? *** КАКИЕ ЛЮДИ? *** КАКИЕ ЛЮДИ? ***</span></div>
-        <div class="ttl">КАКИЕ ЛЮДИ?</div>
-      </div>
-      <div class="login">
-        <label>ЛОГИН&gt;<input id="u" placeholder="логин" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label>ПАРОЛЬ&gt;<input id="pw" type="password" placeholder="пароль"></label>
-        <button id="go">[ ВХОД ]</button>
-        <div id="err"></div>
-      </div>
-    </div></div>
-    <div class="brand">ГАРНИЗОН-86</div>
-  </div>
+  <div class="lid"><div class="bezel"><div class="screen">
+    <div class="ttl" style="--n:11">КАКИЕ ЛЮДИ?</div>
+    <div class="login">
+      <label>ЛОГИН&gt;<input id="u" placeholder="логин" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>ПАРОЛЬ&gt;<input id="pw" type="password" placeholder="пароль"></label>
+      <button id="go">[ ВХОД ]</button>
+      <div id="err"></div>
+    </div>
+  </div></div></div>
   <div class="base"><div class="keys"></div><div class="pad"></div></div>
 </div></div>
 
