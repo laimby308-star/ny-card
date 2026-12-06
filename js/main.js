@@ -3,18 +3,18 @@
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,$=id=>document.getElementById(id);
 const rd=new T.WebGLRenderer({antialias:true,alpha:true});
 rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.outputEncoding=T.sRGBEncoding;
-rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1;
+rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.05;
 rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
 document.body.appendChild(rd.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,200);
 
 // свет: приглушённый общий + три цветных прожектора, которые кружат вокруг букета
 scene.add(new T.HemisphereLight(0xaab8d8,0x120c10,.4));
-const key=new T.DirectionalLight(0xffdcb4,1.1);key.position.set(4,10,7);key.castShadow=true;
+const key=new T.DirectionalLight(0xffdcb4,1.6);key.position.set(4,10,7);key.castShadow=true;
 key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0006;key.shadow.normalBias=.03;
 Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:40});scene.add(key);
 const rim=new T.DirectionalLight(0x74d8cf,.9);rim.position.set(-6,3,-5);scene.add(rim);
-const AIM=V(0,-.4,0),SI=[2.6,1.8,1.6];
+const AIM=V(0,-.4,0),SI=[1.9,1.3,1.2];
 const spots=[0xfff0d8,0xff8fb0,0x7fb6ff].map(c=>{
   const s=new T.SpotLight(c,0,0,.32,.85,1);s.position.set(0,12,12);s.target.position.copy(AIM);scene.add(s,s.target);return s;
 });
@@ -22,9 +22,12 @@ spots[0].castShadow=true;spots[0].shadow.mapSize.set(1024,1024);spots[0].shadow.
 // видимые лучи прожекторов
 const DN=V(0,-1,0),_d=V(0,0,0);
 const beams=spots.map(s=>{
-  const L=20,m=new T.Mesh(new T.ConeGeometry(4.5,L,40,1,true).translate(0,-L/2,0),
-    new T.MeshBasicMaterial({color:s.color,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
-  scene.add(m);return m;
+  const L=20,mt=new T.ShaderMaterial({
+    uniforms:{c:{value:s.color.clone()},o:{value:0}},transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
+    vertexShader:'varying vec3 vN;varying float vT;void main(){vN=normalize(normalMatrix*normal);vT=clamp(-position.y/20.,0.,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 c;uniform float o;varying vec3 vN;varying float vT;void main(){float a=pow(abs(vN.z),2.5)*smoothstep(0.,.12,vT)*(1.-vT*.7)*o;gl_FragColor=vec4(c*a,a);}'
+  }),bm=new T.Mesh(new T.ConeGeometry(3,L,40,1,true).translate(0,-L/2,0),mt);
+  scene.add(bm);return bm;
 });
 
 // подиум, светящееся кольцо и тёмный пол
@@ -103,7 +106,7 @@ const ease=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2),clk=new T.Clock();
     s.position.set(Math.cos(an)*r,11+Math.sin(t*.5+i)*1.5,Math.sin(an)*r);
     s.intensity=SI[i]*cl((since-.4-.6*i)/1.2,0,1)*(.85+.15*Math.sin(t*1.3+i*2));
     const b=beams[i];b.position.copy(s.position);_d.copy(AIM).sub(s.position).normalize();b.quaternion.setFromUnitVectors(DN,_d);
-    b.material.opacity=.05*cl(since/2,0,1)*cl((cam.position.distanceTo(s.position)-9)/8,0,1);
+    b.material.uniforms.o.value=.4*cl(since/2,0,1)*cl((cam.position.distanceTo(s.position)-9)/8,0,1)*(1-pa*.9);
   });
   hint.style.opacity=(document.body.classList.contains('on')&&since>3.5&&pa<.05)?.45+.45*Math.sin(t*3):0;
   if(!reduce)heads.forEach(h=>h.g.scale.setScalar(h.s*Math.max(.001,ease(cl((t-T0-.5-h.d)/1.5,0,1)))));
