@@ -1,4 +1,4 @@
-:root{--bg1:#1b2533;--bg2:#05070b;--ink:#dfe8f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg1:#1b2533;--bg2:#05070b;--ink:#dfe8f5;--ph:#7dffa6;--ph2:#aef5c1;--phd:#3f9b5f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0}
 body{background:radial-gradient(ellipse at 50% 38%,var(--bg1),var(--bg2) 78%);color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif}
@@ -6,19 +6,54 @@ body:not(.on){overflow:hidden}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 2s}
 body.on canvas{opacity:1}
 #spacer{height:700vh}
-/* экран входа */
-#gate{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#16202c,#05070b 80%);transition:opacity 1.6s,visibility 1.6s}
+
+/* ===== экран входа: старый военный ноутбук ===== */
+#gate{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#1a2118,#05070b 80%);transition:opacity 1.6s,visibility 1.6s}
 #gate.off{opacity:0;visibility:hidden}
-.box{display:flex;flex-direction:column;gap:14px;width:min(86vw,330px);box-sizing:border-box;padding:26px 22px;border:2px solid #7f93ad;background:#0b1118;box-shadow:6px 6px 0 #1c2a3a;font-family:'Press Start 2P',monospace}
-.q{font-size:15px;line-height:1.5;text-align:center;margin-bottom:6px}
-.box input{font:16px 'Press Start 2P',monospace;padding:12px 10px;background:#05080d;border:2px solid #3b4b60;color:var(--ink);outline:none;border-radius:0;width:100%;box-sizing:border-box}
-.box input:focus-visible{border-color:#9fb6d4}
-#go{font:12px 'Press Start 2P',monospace;padding:13px;background:#9fb6d4;color:#05080d;border:0;cursor:pointer;box-shadow:3px 3px 0 #1c2a3a}
-#err{min-height:14px;font:9px/1.6 'Press Start 2P',monospace;color:#d98aa0;text-align:center}
-/* карточка истории */
-#story{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);width:min(88vw,460px);box-sizing:border-box;padding:16px 18px;border:2px solid #7f93ad;background:rgba(8,12,18,.78);font:11px/1.9 'Press Start 2P',monospace;text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;z-index:2}
+.laptop{width:min(94vw,860px,125vh);filter:drop-shadow(0 30px 40px rgba(0,0,0,.7))}
+.lid{background:linear-gradient(#5a6249,#454c38);border:2px solid #2d3226;border-radius:14px 14px 4px 4px;padding:4.5% 4.5% 2.5%;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.35)}
+.bezel{background:#0c0e09;border-radius:10px;padding:3.5%;box-shadow:inset 0 0 0 2px #1b1f15,inset 0 4px 12px #000}
+.screen{position:relative;aspect-ratio:4/3;box-sizing:border-box;overflow:hidden;padding:5% 6%;border-radius:10%/8%;
+  background:radial-gradient(ellipse at 50% 40%,#0b2a17,#031009 75%);color:var(--ph);
+  font:clamp(9px,calc(min(94vw,860px,125vh)/55),15px)/1.5 'Press Start 2P',monospace;text-shadow:0 0 6px rgba(125,255,166,.65);
+  animation:crt .7s ease-out both,flick 3s infinite}
+.screen::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65))}
+.screen::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}
+.brand{margin-top:2.5%;text-align:center;font:clamp(6px,1.1vw,9px) 'Press Start 2P',monospace;letter-spacing:.2em;color:#9aa383;text-shadow:0 1px 0 #000}
+.brand::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:1em;border-radius:50%;background:#4cff7a;box-shadow:0 0 6px #4cff7a}
+.base{position:relative;height:0;padding-bottom:13%;margin:0 -3%;background:linear-gradient(#3b4130,#2a2e22);border:2px solid #20241a;border-radius:2px 2px 18px 18px;box-shadow:inset 0 3px 0 rgba(255,255,255,.1)}
+.keys{position:absolute;left:6%;right:6%;top:16%;bottom:34%;border-radius:3px;background-color:#1b1e15;
+  background-image:repeating-linear-gradient(90deg,transparent 0 5%,#2a2e22 5% 5.6%),repeating-linear-gradient(0deg,#1b1e15 0 30%,#2a2e22 30% 36%)}
+.pad{position:absolute;left:38%;right:38%;bottom:9%;height:15%;background:#262a1e;border:1px solid #14170f;border-radius:3px}
+
+/* печать строк, бегущая строка, появление входа */
+.ln{width:0;height:1.5em;overflow:hidden;white-space:nowrap}
+.stage{display:grid;align-items:center;min-height:3.6em;margin-top:1em}
+.stage>*{grid-area:1/1;margin:0}
+.run{overflow:hidden;white-space:nowrap;font-size:2em;line-height:1.6}
+.run span{display:inline-block;padding-left:100%;animation:run 3s linear 2.3s forwards}
+.ttl{font-size:2em;text-align:center;opacity:0;animation:fade .6s 5.3s forwards}
+.login{display:flex;flex-direction:column;gap:.9em;margin-top:1.2em;opacity:0;visibility:hidden;animation:show .01s 5.5s forwards}
+.login label{display:flex;align-items:center;gap:.8em;white-space:nowrap}
+.login input{flex:1;min-width:0;padding:.3em .2em;font:inherit;font-size:max(16px,1em);color:var(--ph2);background:transparent;border:0;border-bottom:2px dashed var(--phd);border-radius:0;outline:none;text-shadow:inherit;caret-color:var(--ph)}
+.login input::placeholder{color:var(--phd);opacity:.7}
+#go{align-self:flex-start;padding:.7em 1em;font:inherit;color:#031009;background:var(--ph);border:0;cursor:pointer;text-shadow:none;box-shadow:0 0 10px rgba(125,255,166,.5)}
+#err{min-height:1.5em;color:#ffb56b}
+#gate.skip .ln,#gate.skip .run span,#gate.skip .ttl,#gate.skip .login{animation-delay:0s!important;animation-duration:.01s!important}
+@keyframes typ{to{width:calc(var(--n)*1ch)}}
+@keyframes run{to{transform:translateX(-100%)}}
+@keyframes fade{to{opacity:1}}
+@keyframes show{to{opacity:1;visibility:visible}}
+@keyframes crt{0%{transform:scaleY(.01);filter:brightness(3)}60%{transform:scaleY(1.02)}100%{transform:none;filter:none}}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.965}}
+
+/* карточка истории в том же терминальном стиле */
+#story{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);width:min(88vw,460px);box-sizing:border-box;padding:16px 18px;border:2px solid var(--phd);background:rgba(2,10,6,.82);box-shadow:0 0 14px rgba(125,255,166,.25);font:11px/1.9 'Press Start 2P',monospace;color:var(--ph2);text-shadow:0 0 5px rgba(125,255,166,.5);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none;z-index:2}
 /* финальная надпись */
 #end{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);text-align:center;font:italic 500 clamp(40px,10vw,84px)/1.1 'Cormorant Garamond',Georgia,serif;opacity:0;pointer-events:none;z-index:2}
 #end b{font-weight:500;background:linear-gradient(90deg,#ff7a93,#ffd27a,#7ae0c3,#8ab4ff,#d79bff,#ff7a93);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
 @keyframes flow{to{background-position:300% 0}}
-@media (prefers-reduced-motion:reduce){#end b{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  #end b,.screen{animation:none}
+  #gate .ln,#gate .run span,#gate .ttl,#gate .login{animation-delay:0s!important;animation-duration:.01s!important}
+}
