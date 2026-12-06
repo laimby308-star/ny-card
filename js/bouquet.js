@@ -13,7 +13,7 @@ const brMat=new T.MeshStandardMaterial({color:C('#4a2a1c'),roughness:.7});
 function petal(w,h,o){
   const g=new T.PlaneGeometry(1,1,6,10),p=g.attributes.position,col=[],c0=C(o.c0),c1=C(o.c1),c=new T.Color();
   for(let i=0;i<p.count;i++){
-    const x=p.getX(i),v=p.getY(i)+.5,pw=o.base+(1-o.base)*Math.sin(Math.PI*Math.pow(v,o.tip)),X=x*w*pw;
+    const x=p.getX(i),v=p.getY(i)+.5,pw=o.round?(v<.55?.3+.7*Math.sin(v/.55*1.5708):Math.sqrt(Math.max(0,1-Math.pow((v-.55)/.45,2)))*.98+.02):o.base+(1-o.base)*Math.sin(Math.PI*Math.pow(v,o.tip)),X=x*w*pw;
     p.setXYZ(i,X,v*h,o.bend*v*v*h-o.cup*X*X/w+o.ruf*Math.sin(x*9+v*5)*v*v*w*.08);
     c.copy(c0).lerp(c1,Math.pow(v,1.3)).multiplyScalar(.5+.5*Math.min(1,v*2.2));col.push(c.r,c.g,c.b);
   }
@@ -53,7 +53,7 @@ const leaf=(w,h,b)=>petal(w,h,{base:0,tip:.75,bend:b,cup:.5,ruf:.7,c0:'#1c4a2c',
 // садовая роза (персиковая): много чашеобразных лепестков
 function rose(c0,c1,s,op){
   const g=new T.Group(),tg=new T.Group(),L=[[3,.05,.05,.42,-.9,.4],[4,.09,.12,.55,-.7,.52],[5,.14,.3,.7,-.45,.66],[6,.2,.55,.85,-.2,.8],[7,.27,.85,1,.15,.95],[8,.34,1.1,1.1,.45,1.05]];
-  L.forEach((l,i)=>ring(tg,petal(l[5],l[3],{base:.32,tip:.8,bend:l[4],cup:.8,ruf:i>2?1:0,c0,c1:i<2?c0:c1}),l[0],l[1],l[2]*op,i*.008,i*.7));
+  L.forEach((l,i)=>ring(tg,petal(l[5],l[3],{round:1,base:.32,tip:.8,bend:l[4],cup:.8,ruf:i>2?.6:0,c0,c1:i<2?c0:c1}),l[0],l[1],l[2]*op,i*.008,i*.7));
   g.add(bake(tg,pMat));sepals(g,1);g.scale.setScalar(s);return g;
 }
 // бордовая хризантема: девять слоёв узких лепестков
@@ -87,14 +87,14 @@ function anth(s){
     p.setXYZ(i,hx*q*.8,hy,z*.18+.025*Math.sin(x*16)*Math.sin(y*16));
   }
   sp.computeVertexNormals();
-  const m=new T.Mesh(sp,new T.MeshPhysicalMaterial({color:C('#b3180f'),roughness:.28,clearcoat:1,clearcoatRoughness:.2}));m.castShadow=true;
+  const m=new T.Mesh(sp,new T.MeshPhysicalMaterial({color:C('#c8220f'),roughness:.28,clearcoat:1,clearcoatRoughness:.2}));m.castShadow=true;
   const sd=new T.Mesh(new T.CylinderGeometry(.045,.07,.6,12).translate(0,.3,0),new T.MeshStandardMaterial({color:C('#efe3a8'),roughness:.6}));
   sd.rotation.x=Math.PI/2-.4;sd.position.set(0,-.1,.12);
   const w=new T.Group();w.add(m,sd);w.rotation.x=-1.25;g.add(w);g.scale.setScalar(s);return g;
 }
 
 function buildBouquet(scene,reduce){
-  const bq=new T.Group(),heads=[],bl=[],DOME=V(0,-1.1,0);scene.add(bq);
+  const bq=new T.Group(),heads=[],bl=[],DOME=V(0,-.9,0);scene.add(bq);
   const dirAt=(th,ph)=>V(Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph));
   function stem(P,rad,mat){
     const A=V(R(-.15,.15),-3.4,R(-.15,.15)),B=A.clone().lerp(P,.35),Cc=A.clone().lerp(P,.72);
@@ -107,9 +107,9 @@ function buildBouquet(scene,reduce){
     heads.push({g,s:g.scale.x,d,ph,th,t});if(!reduce)g.scale.setScalar(.001);
   }
   // крупные цветы по куполу
-  const MAIN='CRARHRCRARCRHARCRAHRCRAR',RC=[['#a8420f','#f0a070'],['#c25a1e','#f5b080'],['#d0703a','#f8c090'],['#b8405a','#eaa0aa']];
+  const MAIN='CRARHRCRARCRHARCRAHRCRAR',RC=[['#b8501a','#f2a574'],['#c45e22','#f7b684'],['#d0703a','#f9c294'],['#a8420f','#eb9566']];
   for(let i=0;i<24;i++){
-    const th=1.15*Math.sqrt((i+.5)/24),ph=i*2.39996,d=dirAt(th,ph),P=DOME.clone().addScaledVector(d,2.6),t=MAIN[i],{cu,dir}=stem(P,t=='H'?.07:.045);
+    const th=1.15*Math.sqrt((i+.5)/24),ph=i*2.39996,d=dirAt(th,ph),P=DOME.clone().addScaledVector(d,2.5),t=MAIN[i],{cu,dir}=stem(P,t=='H'?.07:.045);
     const g=t=='C'?mum('#1e040b','#6e1a2e',R(.64,.74)):t=='R'?rose(RC[i%4][0],RC[i%4][1],R(.42,.52),.8):t=='H'?hydr(R(.8,.9)):anth(R(.5,.6));
     if(t=='R'&&i%2){
       const lf=new T.Mesh(leaf(.4,.9,.3),lMat),o=V(d.x,0,d.z).normalize().multiplyScalar(.8).add(V(0,.6,0)).normalize();
@@ -120,7 +120,7 @@ function buildBouquet(scene,reduce){
   // эрингиум и ветки с ягодами торчат между цветами
   const oc=[C('#ff7a1c'),C('#e8541a'),C('#f59a2a')];
   for(let i=0;i<24;i++){
-    const th=R(.1,1.2),ph=i*3.1+1,P=DOME.clone().addScaledVector(dirAt(th,ph),i%2?3.2:2.95);
+    const th=R(.1,1.2),ph=i*3.1+1,P=DOME.clone().addScaledVector(dirAt(th,ph),i%2?3.15:2.9);
     if(i%2){const{dir}=stem(P,.02,brMat);place(eryn(R(.6,.75)),P,dir,'E',th,ph,.5+rnd()*1.1);}
     else{const{cu}=stem(P,.016,brMat);for(let k=0;k<26;k++)bl.push({p:cu.getPoint(R(.45,1)).add(V(R(-.1,.1),R(-.08,.08),R(-.1,.1))),s:R(.055,.085),c:oc[k%3]});}
   }
@@ -128,34 +128,36 @@ function buildBouquet(scene,reduce){
   bl.forEach((b,i)=>{mx.compose(b.p,q,V(b.s,b.s,b.s));im.setMatrixAt(i,mx);im.setColorAt(i,b.c);});
   im.castShadow=true;bq.add(im);
   // кольца листьев закрывают стебли
-  [[1.1,.7,10,1.4,.3],[1.8,1,10,1.2,.35]].forEach((l,j)=>{
-    const g=new T.Group();g.position.y=-.5;
+  [[1,.6,9,1.1,.3],[1.7,.95,10,1,.3]].forEach((l,j)=>{
+    const g=new T.Group();g.position.y=-.4;
     for(let i=0;i<l[2];i++)ring(g,leaf(.8,l[3],l[4]),1,l[0],l[1],0,i/l[2]*6.283+j*.28+R(-.08,.08),lMat);
     g.children.forEach((pv,i)=>pv.rotation.y=i/l[2]*6.283+j*.28+R(-.08,.08));bq.add(g);
   });
-  // обёртка: персиковая тишью + бордовая плёнка
-  const wrap=(rt,rb,h,y,mat,sc,amp,cut)=>{
-    const g=new T.CylinderGeometry(rt,rb,h,96,32,true),p=g.attributes.position;
+  // обёртка: гладкая бордовая плёнка снаружи + мятая персиковая тишью, которая выходит из горловины и раскрывается вверх
+  const prof=y=>.2+2.9*Math.pow(cl((y+3.7)/4,0,1),.85),sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+  function sheet(y0,y1,sg,hs,k,rf,dip,mat){
+    const g=new T.CylinderGeometry(1,1,1,sg,hs,true),p=g.attributes.position;
     for(let i=0;i<p.count;i++){
-      const x=p.getX(i),yy=p.getY(i),z=p.getZ(i),f=(yy+h/2)/h,th=Math.atan2(z,x),a=.3+f*.7;
-      const rf=1+a*(.06*Math.sin(th*6+yy*1.5)+.04*Math.sin(th*11-yy*3)+amp*.04*Math.sin(th*17+yy*5)*Math.sin(yy*9+th));
-      let Y=yy+amp*.03*Math.sin(th*13+yy*4);if(f>.999)Y-=.08*Math.sin(th*9)+cut*Math.max(0,Math.sin(th));
-      p.setXYZ(i,x*rf*sc,Y,z*rf*sc);
+      const th=Math.atan2(p.getZ(i),p.getX(i)),t=p.getY(i)+.5,y=y0+t*(y1-y0),r=prof(y)*k(y)*rf(th,t);
+      p.setXYZ(i,Math.cos(th)*r,y-dip(th)*Math.pow(t,4),Math.sin(th)*r);
     }
-    g.computeVertexNormals();const m=new T.Mesh(g,mat);m.position.y=y;m.castShadow=m.receiveShadow=true;bq.add(m);
-  };
-  wrap(2.9,.12,3.6,-1.8,new T.MeshStandardMaterial({color:C('#e8a98c'),roughness:.9,side:T.DoubleSide}),.92,.6,.2);
-  wrap(2.55,.25,3.2,-2.1,new T.MeshStandardMaterial({color:C('#6e1f2e'),roughness:.38,metalness:.1}),1,0,.5);
-  wrap(2.55,.25,3.2,-2.1,new T.MeshStandardMaterial({color:C('#b8362b'),roughness:.6,side:T.BackSide}),.985,0,.5);
-  // кремовые и зелёная ленты с бантом
-  const rib=new T.MeshStandardMaterial({color:C('#ecdcb4'),roughness:.35,metalness:.15}),grn=new T.MeshStandardMaterial({color:C('#6e8f35'),roughness:.4,metalness:.1});
-  const band=new T.Mesh(new T.TorusGeometry(1.2,.07,16,90),rib);band.rotation.x=Math.PI/2;band.position.y=-2.55;band.castShadow=true;bq.add(band);
-  for(let k=0;k<6;k++){
-    const a=k/6*6.283,l=new T.Mesh(new T.TorusGeometry(.26+.05*(k%2),.04,10,40),k%3==2?grn:rib);
-    l.position.set(Math.cos(a)*.22,-2.52+Math.sin(a)*.2,1.17);l.rotation.z=a;l.rotation.y=Math.cos(a)*.3;l.scale.y=.7;l.castShadow=true;bq.add(l);
+    g.computeVertexNormals();const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;bq.add(m);
   }
-  [-1,-.5,.4,1].forEach((s,i)=>{
-    const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(0,-2.55,1.15),V(s*.25,-3,1.02),V(s*.45,-3.45,.74),V(s*.3,-3.72,.62)]),20,.04,8),i==2?grn:rib);
+  const fold=(th,t)=>1+(.3+.7*t)*(.07*Math.sin(5*th+2*t)+.04*Math.sin(9*th-3*t));
+  const crink=(th,t)=>1+(.3+.7*t)*(.05*Math.sin(7*th+3*t)+.04*Math.sin(13*th-5*t)+.03*Math.sin(21*th+9*t));
+  const front=th=>.75*Math.pow(Math.max(0,Math.sin(th)),1.5)-.05*Math.sin(7*th);
+  sheet(-3.5,.2,40,12,y=>.8+.2*sm(-1.3,-.6,y),crink,th=>.12*Math.sin(7*th)+.07*Math.sin(13*th+1),new T.MeshStandardMaterial({color:C('#e9ae93'),roughness:.92,side:T.DoubleSide,flatShading:true}));
+  sheet(-3.7,-.8,96,24,()=>1,fold,front,new T.MeshPhysicalMaterial({color:C('#6e1f2e'),roughness:.3,clearcoat:.8,clearcoatRoughness:.3}));
+  sheet(-3.7,-.8,96,24,()=>.985,fold,front,new T.MeshStandardMaterial({color:C('#b8362b'),roughness:.6,side:T.BackSide}));
+  // кремовые и зелёная ленты с бантом у основания
+  const rib=new T.MeshStandardMaterial({color:C('#ecdcb4'),roughness:.35,metalness:.15}),grn=new T.MeshStandardMaterial({color:C('#6e8f35'),roughness:.4,metalness:.1});
+  const band=new T.Mesh(new T.TorusGeometry(.86,.05,14,80),rib);band.rotation.x=Math.PI/2;band.position.y=-3.1;band.castShadow=true;bq.add(band);
+  for(let k=0;k<6;k++){
+    const a=k/6*6.283,l=new T.Mesh(new T.TorusGeometry(.2+.04*(k%2),.035,10,40),k%3==2?grn:rib);
+    l.position.set(Math.cos(a)*.18,-3.1+Math.sin(a)*.16,.9);l.rotation.z=a;l.rotation.y=Math.cos(a)*.3;l.scale.y=.7;l.castShadow=true;bq.add(l);
+  }
+  [-1,-.5,.4,1].forEach((sg,i)=>{
+    const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(0,-3.1,.9),V(sg*.2,-3.35,.82),V(sg*.38,-3.6,.62),V(sg*.3,-3.76,.5)]),20,.035,8),i==2?grn:rib);
     t.castShadow=true;bq.add(t);
   });
   return{bq,heads};
