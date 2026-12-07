@@ -75,6 +75,28 @@ function fxStep(dt,t){
   fc.globalAlpha=1;
 }
 
+// конверт: появляется в финале, по тапу развязывается лента, открывается клапан, выезжает письмо
+const env=$('env'),lt=$('letter');let opened=false;
+(function(){
+  const L=CONFIG.letter;$('lh').textContent=L.title;$('ls').textContent=L.sign;
+  L.text.forEach((t,i)=>{
+    const p=document.createElement('p');p.textContent=t;p.style.setProperty('--k',i);$('lt').appendChild(p);
+    if(i===L.photoAfter){const f=document.createElement('figure'),im=new Image();im.src=L.photo;im.alt='';f.appendChild(im);f.style.setProperty('--k',i+.5);$('lt').appendChild(f);}
+  });
+})();
+function openEnv(){
+  if(!env.classList.contains('show'))return;
+  if(opened){lt.classList.add('show');return;}
+  opened=true;const eb=env.firstElementChild,add=(c,ms)=>setTimeout(()=>eb.classList.add(c),ms);
+  add('untie',0);add('open',600);add('flapback',1000);add('out',1200);
+  [300,600,950,1300].forEach(d=>setTimeout(()=>{const r=eb.getBoundingClientRect();
+    burst((r.left+r.width/2+R(-60,60))*dpr,(r.top+r.height/2+R(-40,40))*dpr,FCOL[Math.floor(rnd()*FCOL.length)]);},d));
+  setTimeout(()=>lt.classList.add('show'),2400);
+}
+env.addEventListener('click',openEnv);
+env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnv();}});
+$('lx').addEventListener('click',()=>lt.classList.remove('show'));
+
 // для каждой истории выбираем крупный цветок и считаем угол, при котором он смотрит на камеру
 const ST=CONFIG.stories,A=[],RX=[];
 let rx=.12,ry=0,tx=.12,ty=0,zoom=2,ch=4.8,cy=-1,pa=0,T0=1e9,cur=-1,FIN=0;
@@ -97,10 +119,10 @@ function scrollStep(t){
   const e=cl((f-.25)/.5,0,1),s=e*e*(3-2*e),fin=cl((p-.88)/.12,0,1);
   ty=A[i]+(A[i+1]-A[i])*s+Math.sin(t*.4)*.5*(1-ap);tx=RX[i]+(RX[i+1]-RX[i])*s;
   const fs=fin*fin*(3-2*fin);FIN=fin;ty=ty*(1-fs)+Math.floor(A[S-1]/6.2832)*6.2832*fs;tx=tx*(1-fs);
-  zoom=2-1.22*ap-.15*fs;ch=4.8-3*ap-1.8*fs;cy=-1+.8*ap-3.1*fs;
+  zoom=2-1.22*ap+.32*fs;ch=4.8-3*ap+.4*fs;cy=-1+.8*ap-1*fs;
   const ri=Math.round(u);if(ri!==cur){cur=ri;$('story').textContent=ST[ri];}
   $('story').style.opacity=(Math.abs(u-ri)<.25&&fin<.05&&pa>.98&&document.body.classList.contains('on'))?1:0;
-  $('end').classList.toggle('show',fin>.3);
+  $('end').classList.toggle('show',fin>.3);$('env').classList.toggle('show',fin>.6&&document.body.classList.contains('on'));
 }
 
 // вход: логин + пароль, затем музыка, зажигаются прожекторы и раскрываются цветы
